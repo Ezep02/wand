@@ -1,0 +1,49 @@
+use std::path::PathBuf;
+
+use tauri::State;
+
+use crate::error::Result;
+use crate::projects::storage::resolve_base;
+use crate::state::AppState;
+use crate::types::note::NoteInfo;
+use crate::types::project::{ProjectMetadata, ProjectUpdate};
+
+fn base(state: &AppState, project: Option<String>) -> Result<PathBuf> {
+    resolve_base(&state.notes_dir, project.as_deref())
+}
+
+#[tauri::command]
+pub fn create_project(state: State<'_, AppState>) -> Result<ProjectMetadata> {
+    crate::projects::project::create_project(&state.notes_dir)
+}
+
+#[tauri::command]
+pub fn list_projects(state: State<'_, AppState>) -> Result<Vec<String>> {
+    crate::projects::project::list_projects(&state.notes_dir)
+}
+
+#[tauri::command]
+pub fn update_project(
+    state: State<'_, AppState>,
+    id: String,
+    changes: ProjectUpdate,
+) -> Result<ProjectMetadata> {
+    crate::projects::project::update_project(&state.notes_dir, &id, changes)
+}
+
+#[tauri::command]
+pub fn find_project(state: State<'_, AppState>, id: String) -> Result<ProjectMetadata> {
+    crate::projects::project::find_project(&state.notes_dir, &id)
+}
+
+#[tauri::command]
+pub fn create_note(state: State<'_, AppState>) -> Result<NoteInfo> {
+    let base = base(&state, None)?;
+    crate::notes::note::create_note(&base)
+}
+
+#[tauri::command]
+pub fn list_notes(state: State<'_, AppState>) -> Result<Vec<NoteInfo>> {
+    let base = base(&state, None)?;
+    crate::notes::note::list_notes(&base)
+}

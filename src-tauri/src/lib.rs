@@ -1,0 +1,40 @@
+use std::fs;
+
+use tauri::Manager;
+
+use crate::state::AppState;
+
+mod cmd;
+mod error;
+mod names;
+mod notes;
+mod projects;
+mod state;
+mod types;
+
+pub fn run() {
+    tauri::Builder::default()
+        .setup(|app| {
+            let home = app.path().home_dir()?;
+            let folder = if cfg!(debug_assertions) {
+                "notes-dev"
+            } else {
+                "notes"
+            };
+
+            let notes_dir = home.join(folder);
+            fs::create_dir_all(&notes_dir)?;
+            app.manage(AppState { notes_dir });
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            cmd::list_projects,
+            cmd::create_note,
+            cmd::list_notes,
+            cmd::create_project,
+            cmd::find_project,
+            cmd::update_project,
+        ])
+        .run(tauri::generate_context!())
+        .expect("error while running tauri application");
+}

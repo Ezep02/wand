@@ -5,7 +5,7 @@ const ago = (days: number, hours = 0) => Date.now() - days * DAY - hours * 60 * 
 
 export const mockNotes: NoteInfo[] = [
   {
-    id: "ideas-wand.md",
+    id: "asdasdasda",
     title: "Ideas para wand",
     modified: ago(0, 2),
     favorite: true,

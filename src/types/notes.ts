@@ -1,7 +1,8 @@
 export interface NoteInfo {
   id: string
   title?: string
-  modified: number
+  updated_at: number
+  created_at: number
   favorite: boolean
   pinned: boolean
   project?: string
@@ -11,7 +12,14 @@ export interface NoteInfo {
 export interface Note {
   info: NoteInfo
   content: string
-  created: number
+  created_at: number
   archived: boolean
+}
+
+export interface UpdateNote {
+  title?: string
+  favorite?: boolean
+  pinned?: boolean
+  project?: string
 }
 

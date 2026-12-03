@@ -11,8 +11,12 @@ use uuid::Uuid;
 use crate::{
     error::{Error, Result},
     names::{self, route_of, validate_name},
-    notes::parser::read_note_metadata,
-    types::{extensions::Extension, note::NoteInfo},
+    notes::parser::{read_note_metadata, write_note_metadata},
+    projects::storage::now_secs,
+    types::{
+        extensions::{self, Extension},
+        note::{NoteInfo, NoteMetadata, NoteUpdate},
+    },
 };
 
 pub fn list_notes(base: &Path) -> Result<Vec<NoteInfo>> {
@@ -51,14 +55,15 @@ pub fn list_notes(base: &Path) -> Result<Vec<NoteInfo>> {
             id: metadata.id,
             project: metadata.project,
             title: metadata.title,
-            modified: metadata.modified,
+            updated_at: metadata.updated_at,
+            created_at: metadata.created_at,
             favorite: metadata.favorite,
             pinned: metadata.pinned,
             tags: metadata.tags,
         });
     }
 
-    files.sort_by_key(|f| Reverse(f.modified));
+    files.sort_by_key(|f| Reverse(f.updated_at));
 
     Ok(files)
 }
@@ -80,8 +85,8 @@ pub fn create_note(base: &Path) -> Result<NoteInfo> {
     writeln!(file, "---")?;
     writeln!(file, "id: \"{id}\"")?;
     writeln!(file, "title: null")?;
-    writeln!(file, "created: {now}")?;
-    writeln!(file, "modified: {now}")?;
+    writeln!(file, "created_at: {now}")?;
+    writeln!(file, "updated_at: {now}")?;
     writeln!(file, "favorite: false")?;
     writeln!(file, "pinned: false")?;
     writeln!(file, "tags: []")?;
@@ -92,22 +97,13 @@ pub fn create_note(base: &Path) -> Result<NoteInfo> {
     Ok(NoteInfo {
         id,
         title: None,
-        modified: now,
+        updated_at: now,
+        created_at: now,
         favorite: false,
         pinned: false,
         tags: Vec::new(),
         project: None,
     })
-}
-
-pub fn read_note(base: &Path, name: &str) -> Result<String> {
-    let path = route_of(base, name, Extension::Markdown)?;
-
-    match fs::read_to_string(path) {
-        Ok(content) => Ok(content),
-        Err(e) if e.kind() == ErrorKind::NotFound => Err(Error::NotExist),
-        Err(e) => Err(e.into()),
-    }
 }
 
 pub fn save_note(base: &Path, name: &str, content: &str) -> Result<()> {
@@ -123,24 +119,50 @@ pub fn save_note(base: &Path, name: &str, content: &str) -> Result<()> {
     Ok(())
 }
 
-pub fn rename_note(base: &Path, name: &str, new: &str) -> Result<String> {
-    let old_path = route_of(base, name, Extension::Markdown)?;
-    let new_name = validate_name(new)?;
-    let new_path = route_of(base, new_name, Extension::Markdown)?;
+pub fn update_note(base: &Path, id: &str, changes: NoteUpdate) -> Result<NoteMetadata> {
+    let path = route_of(base, id, extensions::Extension::Markdown)?;
+    println!("Path: {:?}", path);
 
-    if !old_path.try_exists()? {
-        return Err(Error::NotExist);
+    let mut metadata = read_note_metadata(&path)?;
+
+    if let Some(title) = changes.title {
+        metadata.title = title
+            .map(|value| validate_name(&value).map(str::to_string))
+            .transpose()?;
     }
 
-    if old_path == new_path {
-        return Ok(new_name.to_string());
+    if let Some(project) = changes.project {
+        metadata.project = project
+            .map(|value| validate_name(&value).map(str::to_string))
+            .transpose()?;
     }
 
-    if new_path.try_exists()? {
-        return Err(Error::AlreadyExist);
+    if let Some(favorite) = changes.favorite {
+        metadata.favorite = favorite;
     }
 
-    fs::rename(old_path, new_path)?;
+    if let Some(pinned) = changes.pinned {
+        metadata.pinned = pinned;
+    }
 
-    Ok(new_name.to_string())
+    if let Some(archived) = changes.archived {
+        metadata.archived = archived;
+    }
+
+    metadata.updated_at = now_secs();
+    write_note_metadata(&path, &metadata)?;
+    Ok(metadata)
+}
+
+pub fn find_note(base: &Path, id: &str) -> Result<NoteMetadata> {
+    let path = route_of(base, id, extensions::Extension::Markdown)?;
+
+    match fs::read_to_string(&path) {
+        Ok(_) => {
+            let metadata = read_note_metadata(&path)?;
+            Ok(metadata)
+        }
+        Err(e) if e.kind() == ErrorKind::NotFound => Err(Error::ProjectNotExist),
+        Err(e) => Err(e.into()),
+    }
 }

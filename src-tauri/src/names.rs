@@ -31,5 +31,6 @@ pub fn validate_name(name: &str) -> Result<&str> {
 
 pub fn route_of(base: &Path, name: &str, extension: Extension) -> Result<PathBuf> {
     let name = validate_name(name)?;
+
     Ok(base.join(format!("{name}{}", extension.as_str())))
 }

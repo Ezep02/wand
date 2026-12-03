@@ -1,8 +1,6 @@
 import Checkbox from "@/components/common/Checkbox"
-import SearchInput from "@/components/common/SearchInput"
-import { cn } from "cn"
+import SidebarLayout from "@/components/layout/SidebarLayout"
 import { useState } from "react"
-import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io"
 
 type ExtractedQuestion = {
   id: string
@@ -45,94 +43,65 @@ const extracted_questions: ExtractedQuestion[] = [
 ]
 
 const NotesSidebar = () => {
-  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false)
-  const [expandedQuestions, setExpandedQuestions] = useState<number[]>([])
+  const [expandedQuestions, setExpandedQuestions] = useState<string[]>([])
   const [selectedNotes, setSelectedNotes] = useState<string[]>([])
 
-  const toggleQuestion = (index: number): void => {
-    setExpandedQuestions((prev) =>
-      prev.includes(index)
-        ? prev.filter((i) => i !== index)
-        : [...prev, index]
+  const toggleQuestion = (id: string): void => {
+    setExpandedQuestions(prev =>
+      prev.includes(id)
+        ? prev.filter(item => item !== id)
+        : [...prev, id]
     )
   }
 
   const toggleNote = (id: string): void => {
-    setSelectedNotes((prev) =>
+    setSelectedNotes(prev =>
       prev.includes(id)
-        ? prev.filter((noteId) => noteId !== id)
+        ? prev.filter(noteId => noteId !== id)
         : [...prev, id]
     )
   }
+
   return (
-    <aside
-      className={cn(
-        "flex h-screen shrink-0 flex-col overflow-hidden transition-[width] duration-200",
-        isSidebarOpen ? "w-md border-r border-gray-200/4" : "w-12"
-      )}
+    <SidebarLayout
+      title="Preguntas"
+      searchPlaceholder="Buscar en tus preguntas"
     >
-      <div className="flex w-full shrink-0 justify-end pt-5">
-        <button
-          onClick={() => setIsSidebarOpen((prev) => !prev)}
-          aria-label={isSidebarOpen ? "Plegar barra lateral" : "Desplegar barra lateral"}
-          className="flex w-12 cursor-pointer justify-center text-zinc-400 hover:text-zinc-700"
-        >
-          {isSidebarOpen ? <IoIosArrowBack size={20} /> : <IoIosArrowForward size={20} />}
-        </button>
-      </div>
+      <ul className="flex flex-col gap-1.5">
+        {extracted_questions.map(q => {
+          const isOpen = expandedQuestions.includes(q.id)
 
-      <nav
-        aria-hidden={!isSidebarOpen}
-        inert={!isSidebarOpen}
-        className={cn(
-          "flex min-h-0 w-md flex-1 shrink-0 flex-col gap-4 px-6 py-4 transition-opacity duration-200",
-          isSidebarOpen ? "opacity-100" : "opacity-0"
-        )}
-      >
-        <SearchInput placeholder="Buscar en tus preguntas" />
+          return (
+            <li
+              key={q.id}
+              className="flex cursor-pointer flex-col rounded-2xl bg-[#0D0D0D] px-4 py-3 text-sm hover:bg-zinc-900/40"
+              onClick={() => toggleQuestion(q.id)}
+            >
+              <div className="flex items-center gap-2">
+                <div onClick={e => e.stopPropagation()}>
+                  <Checkbox
+                    checked={selectedNotes.includes(q.id)}
+                    onChange={() => toggleNote(q.id)}
+                  />
+                </div>
 
-        <div className="flex flex-col gap-4">
+                <span className="flex-1 font-medium text-zinc-50">
+                  {q.title}
+                </span>
+              </div>
 
-          <div>
-            <h2 className="text-gray-50 text-sm">Preguntas</h2>
-          </div>
-
-          <ul className="flex flex-col gap-1.5">
-            {extracted_questions.map((q, i) => {
-              const isOpen = expandedQuestions.includes(i)
-
-              return (
-                <li
-                  key={q.id}
-                  className="flex flex-col rounded-2xl bg-[#0D0D0D]  hover:bg-zinc-900/40 px-4 py-3 text-sm cursor-pointer"
-                  onClick={() => toggleQuestion(i)}
-                >
-                  <div className="flex items-center gap-2">
-                    <div onClick={(e) => e.stopPropagation()}>
-                      <Checkbox
-                        checked={selectedNotes.includes(q.id)}
-                        onChange={() => toggleNote(q.id)}
-                      />
-                    </div>
-
-                    <span className="font-medium text-zinc-50 flex-1">
-                      {q.title}
-                    </span>
-                  </div>
-
-                  {isOpen && (
-                    <p className="mt-2 text-zinc-600">
-                      {q.text}
-                    </p>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-      </nav>
-    </aside>
+              {isOpen && (
+                <p className="mt-2 text-zinc-600">
+                  {q.text}
+                </p>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </SidebarLayout>
   )
 }
 
 export default NotesSidebar
+

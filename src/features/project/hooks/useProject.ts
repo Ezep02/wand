@@ -1,6 +1,6 @@
 import { useGlobal } from "@/context/GlobalContext"
 import { debounce } from "@/lib/debounce"
-import { Project } from "@/types/project"
+import { Project, ProjectUpdate } from "@/types/project"
 import { invoke } from "@tauri-apps/api/core"
 import { useEffect, useState } from "react"
 
@@ -44,7 +44,7 @@ const useProject = ({ id }: Props) => {
     try {
       const res = await invoke<Project>("update_project", {
         id,
-        changes: {
+        changes: <ProjectUpdate>{
           name: content.trim() === "" ? null : content
         }
       });

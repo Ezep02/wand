@@ -28,12 +28,14 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            cmd::create_project,
+            cmd::update_project,
+            cmd::find_project,
             cmd::list_projects,
             cmd::create_note,
+            cmd::find_note,
             cmd::list_notes,
-            cmd::create_project,
-            cmd::find_project,
-            cmd::update_project,
+            cmd::update_note,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

@@ -13,11 +13,15 @@ const ToolButton = ({
   icon?: ReactElement;
 }) => (
   <Button
-    variant="secondary"
+    type="button"
+    variant="ghost"
     size="icon"
+    aria-pressed={active}
     className={cn(
-      "rounded-xl",
-      active && "bg-zinc-900 hover:bg-zinc-900 hover:text-white text-zinc-100",
+      "rounded-xl text-neutral-400 transition-colors",
+      "hover:bg-white/5 hover:text-neutral-100",
+      "focus-visible:ring-white/20",
+      active && "bg-white/10 text-white hover:bg-white/15",
       className
     )}
     onMouseDown={(e) => e.preventDefault()}
@@ -27,4 +31,4 @@ const ToolButton = ({
   </Button>
 );
 
-export default ToolButton
+export default ToolButton;

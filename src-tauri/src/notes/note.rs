@@ -3,6 +3,7 @@ use std::{
     fs::{self, OpenOptions},
     io::{ErrorKind, Write},
     path::Path,
+    sync::atomic::{AtomicU64, Ordering},
     time::{SystemTime, UNIX_EPOCH},
 };
 
@@ -11,13 +12,18 @@ use uuid::Uuid;
 use crate::{
     error::{Error, Result},
     names::{self, route_of, validate_name},
-    notes::parser::{read_note_metadata, write_note_metadata},
+    notes::parser::{
+        default_header, join_note, read_note_metadata, split_note, touch_updated_at,
+        write_note_metadata,
+    },
     projects::storage::now_secs,
     types::{
         extensions::{self, Extension},
         note::{NoteInfo, NoteMetadata, NoteUpdate},
     },
 };
+
+static TMP_COUNTER: AtomicU64 = AtomicU64::new(0);
 
 pub fn list_notes(base: &Path) -> Result<Vec<NoteInfo>> {
     let mut files: Vec<NoteInfo> = Vec::new();
@@ -106,22 +112,65 @@ pub fn create_note(base: &Path) -> Result<NoteInfo> {
     })
 }
 
-pub fn save_note(base: &Path, name: &str, content: &str) -> Result<()> {
-    let path = route_of(base, name, Extension::Markdown)?;
+pub fn save_note(base: &Path, id: &str, content: &str) -> Result<()> {
+    let path = route_of(base, id, Extension::Markdown)?;
 
-    let mut file = match OpenOptions::new().write(true).truncate(true).open(path) {
-        Ok(file) => file,
+    let raw = match fs::read_to_string(&path) {
+        Ok(raw) => raw,
         Err(e) if e.kind() == ErrorKind::NotFound => return Err(Error::NotExist),
         Err(e) => return Err(e.into()),
     };
 
-    file.write_all(content.as_bytes())?;
+    let now = now_secs();
+
+    let header = match split_note(&raw).0 {
+        Some(h) => touch_updated_at(h, now),
+        None => {
+            let created_at = fs::metadata(&path)
+                .and_then(|m| m.created().or_else(|_| m.modified()))
+                .ok()
+                .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+                .map(|d| d.as_secs())
+                .unwrap_or(now);
+            default_header(id, created_at, now)
+        }
+    };
+
+    let full = join_note(&header, content);
+
+    let n = TMP_COUNTER.fetch_add(1, Ordering::Relaxed);
+    let tmp = path.with_extension(format!("md.{}.{}.tmp", std::process::id(), n));
+
+    let result = (|| -> std::io::Result<()> {
+        let mut file = OpenOptions::new().write(true).create_new(true).open(&tmp)?;
+        file.write_all(full.as_bytes())?;
+        file.sync_all()?;
+        fs::rename(&tmp, &path)
+    })();
+
+    if let Err(e) = result {
+        let _ = fs::remove_file(&tmp); // limpieza archivo temporal
+        return Err(e.into());
+    }
+
     Ok(())
+}
+
+pub fn read_note_content(base: &Path, id: &str) -> Result<String> {
+    let path = route_of(base, id, extensions::Extension::Markdown)?;
+
+    let raw = match fs::read_to_string(&path) {
+        Ok(raw) => raw,
+        Err(e) if e.kind() == ErrorKind::NotFound => return Err(Error::NotExist),
+        Err(e) => return Err(e.into()),
+    };
+
+    let (_, body) = split_note(&raw);
+    Ok(body.to_string())
 }
 
 pub fn update_note(base: &Path, id: &str, changes: NoteUpdate) -> Result<NoteMetadata> {
     let path = route_of(base, id, extensions::Extension::Markdown)?;
-    println!("Path: {:?}", path);
 
     let mut metadata = read_note_metadata(&path)?;
 
@@ -154,7 +203,7 @@ pub fn update_note(base: &Path, id: &str, changes: NoteUpdate) -> Result<NoteMet
     Ok(metadata)
 }
 
-pub fn find_note(base: &Path, id: &str) -> Result<NoteMetadata> {
+pub fn find_note_metadata(base: &Path, id: &str) -> Result<NoteMetadata> {
     let path = route_of(base, id, extensions::Extension::Markdown)?;
 
     match fs::read_to_string(&path) {

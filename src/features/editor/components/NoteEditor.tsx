@@ -5,7 +5,10 @@ const NoteEditor = ({ editor }: { editor: Editor }) => {
   if (!editor) return null;
 
   return (
-    <EditorContent className="bg-[#FAF8F3] rounded-4xl p-5 min-h-[80vh] min-w-xl" editor={editor} />
+    <EditorContent
+      className="flex-1 w-5xl bg-[#0D0D0D] rounded-4xl p-4 md:p-10 min-h-[80vh] font-medium"
+      editor={editor}
+    />
   )
 }
 

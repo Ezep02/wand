@@ -12,31 +12,55 @@ const useNote = ({ noteId, project }: Props) => {
 
   const [noteInfo, setNoteInfo] = useState<NoteInfo | null>(null)
   const [noteLoading, setNoteLoading] = useState<boolean>(false)
+  const [noteContent, setNoteContent] = useState<string>("")
+  const [noteContentLoading, setNoteContentLoading] = useState<boolean>(false)
 
   useEffect(() => {
     if (noteId !== "") {
 
-      const create = async () => {
+      const fetch = async () => {
         setNoteLoading(true)
 
         try {
-          let res = await invoke<NoteInfo>("find_note", {
+          let res = await invoke<NoteInfo>("find_note_metadata", {
             id: noteId,
             project: project ?? ""
           })
 
           if (res) {
-            console.info("res", res)
             setNoteInfo(res)
           }
-        } catch (error) {
-          console.error(error)
         } finally {
           setNoteLoading(false)
         }
       }
 
-      create()
+      fetch()
+    }
+  }, [noteId])
+
+  useEffect(() => {
+    if (noteId !== "") {
+
+      const fetch = async () => {
+        setNoteContentLoading(true)
+
+        try {
+          let res = await invoke<string>("read_note_content", {
+            id: noteId,
+            project: project ?? ""
+          })
+
+          if (res) {
+            setNoteContent(res)
+            console.info("content", res)
+          }
+        } finally {
+          setNoteContentLoading(false)
+        }
+      }
+
+      fetch()
     }
   }, [noteId])
 
@@ -44,7 +68,6 @@ const useNote = ({ noteId, project }: Props) => {
   const onUpdateNote = debounce(async (id?: string, payload?: Partial<UpdateNote>) => {
 
     if (!id) return
-    console.info("project_id", project)
 
     try {
       let res = await invoke<NoteInfo>("update_note", {
@@ -65,6 +88,8 @@ const useNote = ({ noteId, project }: Props) => {
   return {
     noteInfo,
     noteLoading,
+    noteContent,
+    noteContentLoading,
     onUpdateNote,
   }
 }

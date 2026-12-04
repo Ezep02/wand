@@ -8,6 +8,8 @@ import { TextStyleKit } from "@tiptap/extension-text-style";
 import TextAlign from "@tiptap/extension-text-align";
 import Superscript from "@tiptap/extension-superscript";
 import Subscript from "@tiptap/extension-subscript";
+import { Markdown } from "@tiptap/markdown";
+import { useEffect } from "react";
 
 export const lowlight = createLowlight(common);
 
@@ -31,6 +33,22 @@ const TabHandler = Extension.create({
   },
 });
 
+const proseColors = [
+  "[--tw-prose-body:var(--color-zinc-400)]",
+  "[--tw-prose-headings:var(--color-zinc-300)]",
+  "[--tw-prose-lead:var(--color-zinc-500)]",
+  "[--tw-prose-links:var(--color-zinc-300)]",
+  "[--tw-prose-bold:var(--color-zinc-300)]",
+  "[--tw-prose-counters:var(--color-zinc-600)]",
+  "[--tw-prose-bullets:var(--color-zinc-700)]",
+  "[--tw-prose-hr:var(--color-zinc-800)]",
+  "[--tw-prose-quotes:var(--color-zinc-400)]",
+  "[--tw-prose-quote-borders:var(--color-zinc-800)]",
+  "[--tw-prose-code:var(--color-zinc-300)]",
+  "[--tw-prose-pre-code:var(--color-zinc-400)]",
+  "[--tw-prose-pre-bg:var(--color-zinc-900)]",
+].join(" ");
+
 const extensions = [
   StarterKit.configure({ codeBlock: false }),
   CodeBlockLowlight.configure({ lowlight, defaultLanguage: "plaintext" }),
@@ -40,17 +58,26 @@ const extensions = [
   Superscript,
   Subscript,
   TabHandler,
+  Markdown,
 ];
 
-export function useNoteEditor(content = "") {
-  return useEditor({
+export function useNoteEditor({ content }: { content?: string }) {
+  const editor = useEditor({
     extensions,
-    content,
     editorProps: {
       attributes: {
-        class:
-          "prose prose-zinc max-w-none min-h-[60vh] focus:outline-none prose-pre:bg-zinc-900 prose-pre:p-4 prose-code:before:content-none prose-code:after:content-none",
+        class: `prose ${proseColors} max-w-none min-h-[60vh] focus:outline-none prose-pre:p-4 prose-code:before:content-none prose-code:after:content-none`,
       },
     },
   });
+
+  useEffect(() => {
+    if (!editor || content === undefined) return;
+    editor.commands.setContent(content, {
+      contentType: "markdown",
+      emitUpdate: false,
+    });
+  }, [editor, content]);
+
+  return editor;
 }

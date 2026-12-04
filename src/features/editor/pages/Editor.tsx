@@ -1,70 +1,58 @@
 import { useParams, useSearchParams } from "react-router";
-import { useNoteEditor } from "../hooks/useNoteEditor";
 import ProjectTreebar from "../components/ProjectTreebar";
 import useNote from "../hooks/useNote";
-import { formatDistanceToNow } from "date-fns";
-import { es } from "date-fns/locale";
 import useProjectNotes from "../hooks/useProjectNotes";
+import NoteView from "../components/NoteView";
+import { Skeleton } from "@/components/common/Skeleton";
 
 const Editor = () => {
   const { note_id } = useParams<{ note_id: string }>();
   const [searchParams] = useSearchParams();
 
   const project = searchParams.get("project") ?? "";
+  const id = note_id ?? "";
 
-  const { noteInfo, noteLoading, onUpdateNote } = useNote({
-    noteId: note_id ?? "",
-    project: project,
+  const { noteInfo, onUpdateNote, noteContent } = useNote({
+    noteId: id,
+    project,
   });
 
-  const { projectNotes, projectNotesAreLoading } = useProjectNotes({
-    project: project
-  })
+  const { projectNotes } = useProjectNotes({ project });
 
-  const editor = useNoteEditor();
-  if (!editor) return null;
+  const ready = noteContent !== null && noteInfo !== null;
 
   return (
-    <div className="flex min-h-screen">
-
+    <div className="flex h-screen overflow-hidden">
       <ProjectTreebar notes={projectNotes} />
 
-      <div className="flex-1 min-w-0 p-10 flex flex-col gap-10">
-        <header className="flex flex-col gap-2">
-          <input
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-              if (!project) return;
-              onUpdateNote(note_id, {
-                title: e.target.value
-              });
-            }}
+      {ready ? (
+        <NoteView
+          key={id}
+          id={id}
+          project={project}
+          content={noteContent}
+          noteInfo={noteInfo}
+          onUpdateNote={onUpdateNote}
+        />
+      ) : (
+        <div className="flex-1 min-w-0 flex flex-col">
+          <header className="shrink-0 flex flex-col gap-3 px-10 pt-10 pb-10">
+            <Skeleton className="bg-[#111111] h-10 w-2/3 max-w-xl" />
+            <div className="flex gap-3">
+              <Skeleton className="bg-[#111111] h-4 w-36" />
+              <Skeleton className="bg-[#111111] h-4 w-48" />
+            </div>
+          </header>
 
-            autoFocus
-            className="text-4xl outline-none font-semibold text-gray-200 placeholder-zinc-700"
-            placeholder="Titulo de la nota.."
-            defaultValue={""}
-          />
-
-          <div className="flex gap-3 text-zinc-700">
-            <span className="text-sm">
-              {noteInfo?.created_at
-                ? `Creado hace ${formatDistanceToNow(new Date(noteInfo.created_at * 1000), {
-                  locale: es,
-                })}`
-                : "-"}
-            </span>
-            *
-            <span className="text-sm">
-              {noteInfo?.updated_at
-                ? `Última actualización hace ${formatDistanceToNow(new Date(noteInfo.updated_at * 1000), {
-                  locale: es,
-                })}`
-                : "-"}
-            </span>
+          <div className="flex-1 min-h-0 overflow-hidden px-10 pb-10 flex flex-col gap-3">
+            <Skeleton className="bg-[#111111] h-4 w-full max-w-2xl" />
+            <Skeleton className="bg-[#111111] h-4 w-11/12 max-w-2xl" />
+            <Skeleton className="bg-[#111111] h-4 w-10/12 max-w-2xl" />
+            <Skeleton className="bg-[#111111] h-4 w-full max-w-2xl" />
+            <Skeleton className="bg-[#111111] h-4 w-1/2 max-w-2xl" />
           </div>
-        </header>
-
-      </div>
+        </div>
+      )}
     </div>
   );
 };

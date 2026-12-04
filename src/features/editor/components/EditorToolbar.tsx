@@ -6,12 +6,6 @@ import { MdFormatQuote } from "react-icons/md";
 import { FaCode } from "react-icons/fa6";
 import { GrUndo, GrRedo } from "react-icons/gr";
 
-const ALIGNS = [
-  { value: "left", label: "Izquierda" },
-  { value: "center", label: "Centro" },
-  { value: "right", label: "Derecha" },
-  { value: "justify", label: "Justificado" },
-];
 const LANGUAGES = [
   "plaintext", "typescript", "javascript", "go", "rust",
   "python", "bash", "json", "sql", "css", "xml",
@@ -47,7 +41,6 @@ const EditorToolbar = ({ editor }: { editor: Editor }) => {
         canUndo: editor.can().undo(),
         canRedo: editor.can().redo(),
         fontSize: ts.fontSize ? parseInt(ts.fontSize, 10) : 16,
-        align: ALIGNS.find((a) => editor.isActive({ textAlign: a.value }))?.value ?? "left",
       };
     },
   });
@@ -55,7 +48,7 @@ const EditorToolbar = ({ editor }: { editor: Editor }) => {
   const chain = () => editor.chain().focus();
 
   return (
-    <div className="mb-4 flex items-end gap-x-5 gap-y-3 rounded-3xl py-3">
+    <div className="bg-[#0D0D0D] px-3 py-2 rounded-4xl flex gap-3 flex-col">
 
       <Group label="Estilo">
         <ToolButton title="Negrita (Ctrl+B)" active={s.bold} onClick={() => chain().toggleBold().run()}>B</ToolButton>
@@ -82,8 +75,10 @@ const EditorToolbar = ({ editor }: { editor: Editor }) => {
           <select
             className={field}
             value={s.language}
+            onMouseDown={(e) => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
             onChange={(e) =>
-              chain().updateAttributes("codeBlock", { language: e.target.value }).run()
+              chain().focus().updateAttributes("codeBlock", { language: e.target.value }).run()
             }
           >
             {LANGUAGES.map((l) => (
@@ -91,18 +86,6 @@ const EditorToolbar = ({ editor }: { editor: Editor }) => {
             ))}
           </select>
         )}
-      </Group>
-
-      <Group label="Alineacion">
-        <select
-          className="appearance-none bg-zinc-100 border-none outline-none rounded-xl px-3 py-1.5 text-sm cursor-pointer"
-          value={s.align}
-          onChange={(e) => chain().setTextAlign(e.target.value).run()}
-        >
-          {ALIGNS.map((a) => (
-            <option className="text-sm" key={a.value} value={a.value}>{a.label}</option>
-          ))}
-        </select>
       </Group>
 
       <Group label="Historial">

@@ -33,9 +33,11 @@ pub fn run() {
             cmd::find_project,
             cmd::list_projects,
             cmd::create_note,
-            cmd::find_note,
+            cmd::find_note_metadata,
             cmd::list_notes,
             cmd::update_note,
+            cmd::save_note,
+            cmd::read_note_content,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

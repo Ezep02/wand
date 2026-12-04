@@ -43,13 +43,13 @@ pub fn create_note(state: State<'_, AppState>, project: Option<String>) -> Resul
 }
 
 #[tauri::command]
-pub fn find_note(
+pub fn find_note_metadata(
     state: State<'_, AppState>,
     id: String,
     project: Option<String>,
 ) -> Result<NoteMetadata> {
     let base = base(&state, project)?;
-    crate::notes::note::find_note(&base, &id)
+    crate::notes::note::find_note_metadata(&base, &id)
 }
 
 #[tauri::command]
@@ -65,9 +65,29 @@ pub fn update_note(
     changes: NoteUpdate,
     project: Option<String>,
 ) -> Result<NoteMetadata> {
-    println!("Project_id: {:?}", project);
     let base = base(&state, project)?;
 
     println!("Base: {:?}", base);
     crate::notes::note::update_note(&base, &id, changes)
+}
+
+#[tauri::command]
+pub fn save_note(
+    state: State<'_, AppState>,
+    id: &str,
+    project: Option<String>,
+    content: &str,
+) -> Result<()> {
+    let base = base(&state, project)?;
+    crate::notes::note::save_note(&base, id, content)
+}
+
+#[tauri::command]
+pub fn read_note_content(
+    state: State<'_, AppState>,
+    id: &str,
+    project: Option<String>,
+) -> Result<String> {
+    let base = base(&state, project)?;
+    crate::notes::note::read_note_content(&base, id)
 }

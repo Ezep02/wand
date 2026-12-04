@@ -23,16 +23,15 @@ const ProjectTreebar = ({ notes }: Props) => {
       title=""
       searchPlaceholder="Buscar archivos..."
       onSearch={setSearch}
+      defaultOpen={true}
     >
       <div className="flex flex-col gap-3 text-sm">
 
-        {/* Project root */}
         <div className="flex items-center gap-2 font-medium text-zinc-200">
           <IoFolderOutline size={17} className="text-zinc-400" />
           <span>my-project</span>
         </div>
 
-        {/* Files */}
         <div className="ml-2 flex flex-col border-l border-zinc-800">
           {filteredFiles.length > 0 ? (
             filteredFiles.map(file => (

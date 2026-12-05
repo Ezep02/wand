@@ -29,7 +29,7 @@ const Breadcrumbs = ({ items, className }: BreadcrumbsProps) => {
                   {item.label}
                 </span>
               ) : (
-                <Link to={item.to} className="transition-colors hover:text-foreground">
+                <Link to={item.to} className="transition-colors hover:text-gray-100">
                   {item.label}
                 </Link>
               )}

@@ -7,9 +7,10 @@ import { Skeleton } from "@/components/common/Skeleton";
 
 const Editor = () => {
   const { note_id } = useParams<{ note_id: string }>();
-  const [searchParams] = useSearchParams();
 
+  const [searchParams] = useSearchParams();
   const project = searchParams.get("project") ?? "";
+  const projectName = searchParams.get("name") ?? ""
   const id = note_id ?? "";
 
   const { noteInfo, onUpdateNote, noteContent } = useNote({
@@ -18,18 +19,22 @@ const Editor = () => {
   });
 
   const { projectNotes } = useProjectNotes({ project });
-
   const ready = noteContent !== null && noteInfo !== null;
 
+  console.info("projectName ", projectName)
   return (
     <div className="flex h-screen overflow-hidden">
-      <ProjectTreebar notes={projectNotes} />
+      <ProjectTreebar
+        notes={projectNotes}
+        projectName={projectName}
+      />
 
       {ready ? (
         <NoteView
           key={id}
           id={id}
           project={project}
+          projectName={projectName}
           content={noteContent}
           noteInfo={noteInfo}
           onUpdateNote={onUpdateNote}

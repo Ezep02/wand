@@ -5,16 +5,18 @@ import useNoteWriter from "../hooks/useNoteWriter";
 import NoteEditor from "./NoteEditor";
 import EditorToolbar from "./EditorToolbar";
 import { NoteInfo } from "@/types/notes";
+import Breadcrumbs from "@/components/common/Breadcrumbs";
 
 type Props = {
   id: string;
   project: string;
+  projectName: string;
   content: string;
   noteInfo: NoteInfo;
   onUpdateNote: (id: string, patch: { title?: string }) => void;
 };
 
-const NoteView = ({ id, project, content, noteInfo, onUpdateNote }: Props) => {
+const NoteView = ({ id, project, projectName, content, noteInfo, onUpdateNote }: Props) => {
   const editor = useNoteEditor({ content });
 
   useNoteWriter({ editor, project, noteId: id });
@@ -22,15 +24,28 @@ const NoteView = ({ id, project, content, noteInfo, onUpdateNote }: Props) => {
   if (!editor) return null;
 
   return (
-    <div className="flex-1 min-w-0 flex flex-col">
-      <header className="shrink-0 flex flex-col gap-2 px-10 pt-10 pb-10">
+    <div className="flex-1 min-w-0 py-10 px-5 flex flex-col gap-10">
+
+      <Breadcrumbs items={
+        [
+          {
+            label: projectName,
+            to: `/project/${project}`
+          },
+          {
+            label: "Actual"
+          }
+        ]
+      } />
+
+      <header className="shrink-0 flex flex-col gap-2">
         <input
           onChange={(e) => {
             if (!project) return;
             onUpdateNote(id, { title: e.target.value });
           }}
           autoFocus
-          className="text-4xl outline-none font-bold text-gray-300 placeholder-zinc-700"
+          className="text-4xl outline-none text-wrap font-bold text-gray-300 placeholder-zinc-700"
           placeholder="Titulo de la nota.."
           defaultValue={noteInfo.title ?? ""}
         />
@@ -50,7 +65,7 @@ const NoteView = ({ id, project, content, noteInfo, onUpdateNote }: Props) => {
         </div>
       </header>
 
-      <div className="flex-1 min-h-0 overflow-y-auto px-10 pb-10">
+      <div className="flex-1 min-h-0 overflow-y-auto">
         <div
           className="group flex items-start gap-2 w-fit max-w-full"
           onClick={() => editor.chain().focus().run()}

@@ -1,23 +1,44 @@
-import { useParams } from "react-router"
+import { createSearchParams, useNavigate, useParams } from "react-router"
 import useProject from "../hooks/useProject"
 import NotesSidebar from "../components/NotesSidebar"
 import { formatDistanceToNow } from "date-fns"
 import { es } from "date-fns/locale"
 import Notes from "../components/Notes"
 import useGetNotes from "@/hooks/useGetNotes"
+import Breadcrumbs from "@/components/common/Breadcrumbs"
 
 const Project = () => {
 
   const { id } = useParams<{ id: string }>()
   const { project, onUpdateName } = useProject({ id: id, })
-  const { notes, loadingNotes } = useGetNotes({ project: project?.id ?? "" })
+  const { notes } = useGetNotes({ project: project?.id ?? "" })
+
+  const navigate = useNavigate()
+
+  const handleRedirect = (noteId: string) => {
+    navigate({
+      pathname: `/editor/${noteId}`,
+      search: project?.id ? `?${createSearchParams({ project: project.id, name: project.name })}` : "",
+    })
+  }
 
   return (
     <div className="flex min-h-screen">
 
       <NotesSidebar />
 
-      <div className="flex-1 min-w-0 p-10 flex flex-col gap-10">
+      <div className="flex-1 py-10 px-5 min-w-0 flex flex-col gap-10">
+        <Breadcrumbs items={
+          [
+            {
+              label: "Biblioteca",
+              to: `/explorer`
+            },
+            {
+              label: `${project?.name ?? "Este proyecto"}`
+            }
+          ]
+        } />
         <header className="flex flex-col gap-2">
           <input
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
@@ -50,7 +71,11 @@ const Project = () => {
           </div>
         </header>
 
-        <Notes notes={notes} />
+        <Notes
+          notes={notes}
+          handleRedirect={handleRedirect}
+          projectId={project?.id ?? ""}
+        />
       </div>
     </div>
   )

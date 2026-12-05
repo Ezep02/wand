@@ -6,9 +6,10 @@ import { NoteInfo } from "@/types/notes"
 
 interface Props {
   notes: NoteInfo[]
+  projectName?: string
 }
 
-const ProjectTreebar = ({ notes }: Props) => {
+const ProjectTreebar = ({ notes, projectName }: Props) => {
   const [search, setSearch] = useState("")
 
   const filteredFiles = useMemo(() => {
@@ -29,7 +30,7 @@ const ProjectTreebar = ({ notes }: Props) => {
 
         <div className="flex items-center gap-2 font-medium text-zinc-200">
           <IoFolderOutline size={17} className="text-zinc-400" />
-          <span>my-project</span>
+          <span>{projectName ?? "Tu projecto"}</span>
         </div>
 
         <div className="ml-2 flex flex-col border-l border-zinc-800">

@@ -1,4 +1,3 @@
-import { createSearchParams, useNavigate, useParams } from "react-router"
 import { Button } from "@/components/ui/button"
 import { GoPlus } from "react-icons/go"
 import useCreateNote from "@/hooks/useCreateNote"
@@ -8,20 +7,17 @@ import NoteCard from "@/components/common/NoteCard"
 
 interface Props {
   notes: NoteInfo[]
+  projectId: string
+  handleRedirect: (noteId: string) => void
 }
 
-const Notes = ({ notes }: Props) => {
-  const navigate = useNavigate()
+const Notes = ({
+  notes,
+  handleRedirect,
+  projectId
+}: Props) => {
 
-  const { id: projectId } = useParams<{ id: string }>()
   const { createNote, creating } = useCreateNote()
-
-  const handleRedirect = (noteId: string) => {
-    navigate({
-      pathname: `/editor/${noteId}`,
-      search: projectId ? `?${createSearchParams({ project: projectId })}` : "",
-    })
-  }
 
   return (
     <section className="flex flex-col gap-3">
@@ -49,7 +45,6 @@ const Notes = ({ notes }: Props) => {
         </div>
 
       </div>
-
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {notes.map((note) => (

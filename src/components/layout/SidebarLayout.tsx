@@ -1,7 +1,7 @@
 import { ReactNode, useState } from "react"
 import { cn } from "cn"
 import SearchInput from "@/components/common/SearchInput"
-import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io"
+import { VscLayoutSidebarRightOff, VscLayoutSidebarLeftOff } from "react-icons/vsc";
 
 type Props = {
   title?: string
@@ -30,15 +30,15 @@ const SidebarLayout = ({
         className
       )}
     >
-      <div className="flex w-full shrink-0 justify-end pt-5">
+      <div className="flex w-full shrink-0 justify-end pt-10">
         <button
           onClick={() => setIsOpen(prev => !prev)}
           aria-label={isOpen ? "Plegar barra lateral" : "Desplegar barra lateral"}
           className="flex w-12 cursor-pointer justify-center text-zinc-400 hover:text-zinc-700"
         >
           {isOpen
-            ? <IoIosArrowBack size={20} />
-            : <IoIosArrowForward size={20} />
+            ? <VscLayoutSidebarLeftOff size={20} />
+            : <VscLayoutSidebarRightOff size={20} />
           }
         </button>
       </div>

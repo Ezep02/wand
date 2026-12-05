@@ -28,7 +28,6 @@ const CreateProjectDialog = () => {
         </Button>
       </DialogTrigger>
 
-
       <DialogContent showCloseButton={false} className="max-w-sm lg:max-w-xl rounded-4xl sm:rounded-4xl flex flex-col p-0 gap-0 overflow-hidden bg-[#0D0D0D]">
 
         <div className="flex flex-col shrink-0 px-6 pt-6 pb-4 gap-1">

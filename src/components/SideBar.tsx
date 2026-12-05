@@ -3,7 +3,7 @@ import { cn } from "../lib/utils";
 import { RiHome6Line } from "react-icons/ri";
 import { IconType } from "react-icons/lib";
 import { FaRegPenToSquare } from "react-icons/fa6";
-import { FaListUl } from "react-icons/fa";
+import { FaRegFolderOpen } from "react-icons/fa";
 
 type NavItem = {
   label: string;
@@ -14,7 +14,7 @@ type NavItem = {
 
 const NAV_ITEMS: NavItem[] = [
   { label: "Dashboard", href: "/", icon: RiHome6Line },
-  { label: "Biblioteca", href: "/explorer", icon: FaListUl },
+  { label: "Biblioteca", href: "/explorer", icon: FaRegFolderOpen },
   { label: "Nueva Nota", href: "/editor", icon: FaRegPenToSquare },
 ];
 

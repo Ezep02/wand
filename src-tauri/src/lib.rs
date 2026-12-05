@@ -30,7 +30,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             cmd::create_project,
             cmd::update_project,
-            cmd::find_project,
+            cmd::find_project_metadata,
             cmd::list_projects,
             cmd::create_note,
             cmd::find_note_metadata,

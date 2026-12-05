@@ -19,7 +19,7 @@ const NoteView = ({ id, project, content, noteInfo, onUpdateNote }: Props) => {
 
   useNoteWriter({ editor, project, noteId: id });
 
-  if (!editor) return null; // recién después de TODOS los hooks
+  if (!editor) return null;
 
   return (
     <div className="flex-1 min-w-0 flex flex-col">

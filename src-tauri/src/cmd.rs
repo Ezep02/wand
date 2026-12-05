@@ -18,7 +18,7 @@ pub fn create_project(state: State<'_, AppState>) -> Result<ProjectMetadata> {
 }
 
 #[tauri::command]
-pub fn list_projects(state: State<'_, AppState>) -> Result<Vec<String>> {
+pub fn list_projects(state: State<'_, AppState>) -> Result<Vec<ProjectMetadata>> {
     crate::projects::project::list_projects(&state.notes_dir)
 }
 
@@ -32,8 +32,8 @@ pub fn update_project(
 }
 
 #[tauri::command]
-pub fn find_project(state: State<'_, AppState>, id: String) -> Result<ProjectMetadata> {
-    crate::projects::project::find_project(&state.notes_dir, &id)
+pub fn find_project_metadata(state: State<'_, AppState>, id: String) -> Result<ProjectMetadata> {
+    crate::projects::project::find_project_metadata(&state.notes_dir, &id)
 }
 
 #[tauri::command]

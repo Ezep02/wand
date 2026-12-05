@@ -38,7 +38,7 @@ pub fn create_project(project_dir: &Path) -> Result<ProjectMetadata> {
     Ok(project)
 }
 
-pub fn find_project(project_dir: &Path, id: &str) -> Result<ProjectMetadata> {
+pub fn find_project_metadata(project_dir: &Path, id: &str) -> Result<ProjectMetadata> {
     let path = route_of(project_dir, id, extensions::Extension::Folder)?;
     let metadata_path = path.join(METADATA_FILE);
 
@@ -79,8 +79,8 @@ pub fn update_project(
     Ok(metadata)
 }
 
-pub fn list_projects(project_dir: &Path) -> Result<Vec<String>> {
-    let mut projects: Vec<String> = Vec::new();
+pub fn list_projects(project_dir: &Path) -> Result<Vec<ProjectMetadata>> {
+    let mut projects: Vec<ProjectMetadata> = Vec::new();
 
     for entry in fs::read_dir(project_dir)? {
         let entry = entry?;
@@ -98,10 +98,14 @@ pub fn list_projects(project_dir: &Path) -> Result<Vec<String>> {
             continue;
         }
 
-        projects.push(name);
+        let path = project_dir.join(name).join(METADATA_FILE);
+        let content = fs::read_to_string(&path)?;
+        let metadata: ProjectMetadata = serde_json::from_str(&content)?;
+
+        projects.push(metadata);
     }
 
-    projects.sort();
+    projects.sort_by_key(|p| p.updated_at);
 
     Ok(projects)
 }

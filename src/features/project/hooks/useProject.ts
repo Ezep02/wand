@@ -22,7 +22,7 @@ const useProject = ({ id }: Props) => {
         setProjectIsLoading(true)
 
         try {
-          let res = await invoke<Project>("find_project", {
+          let res = await invoke<Project>("find_project_metadata", {
             id: id,
           })
 

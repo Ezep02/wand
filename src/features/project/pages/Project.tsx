@@ -4,11 +4,13 @@ import NotesSidebar from "../components/NotesSidebar"
 import { formatDistanceToNow } from "date-fns"
 import { es } from "date-fns/locale"
 import Notes from "../components/Notes"
+import useGetNotes from "@/hooks/useGetNotes"
 
 const Project = () => {
 
   const { id } = useParams<{ id: string }>()
   const { project, onUpdateName } = useProject({ id: id, })
+  const { notes, loadingNotes } = useGetNotes({ project: project?.id ?? "" })
 
   return (
     <div className="flex min-h-screen">
@@ -48,7 +50,7 @@ const Project = () => {
           </div>
         </header>
 
-        <Notes />
+        <Notes notes={notes} />
       </div>
     </div>
   )

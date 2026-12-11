@@ -25,11 +25,20 @@ pub enum Error {
 
     #[error("El projecto no tiene metadatos")]
     ProjectNotExist,
+
+    #[error("{0}")]
+    Other(String),
 }
 
 impl Serialize for Error {
     fn serialize<S: Serializer>(&self, s: S) -> std::result::Result<S::Ok, S::Error> {
         s.serialize_str(&self.to_string())
+    }
+}
+
+impl From<String> for Error {
+    fn from(error: String) -> Self {
+        Self::Other(error)
     }
 }
 

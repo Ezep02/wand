@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button"
 import { GoPlus } from "react-icons/go"
 import CreateProjectDialog from "../components/CreateProjectDialog"
+import Chat from "../components/Chat"
 
 const Dashboard = () => {
   return (
@@ -22,8 +23,9 @@ const Dashboard = () => {
             Nueva nota
           </Button>
         </div>
-
       </div>
+
+      <Chat />
     </section>
   )
 }

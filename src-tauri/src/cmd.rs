@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use tauri::State;
 
-use crate::error::Result;
+use crate::error::{Error, Result};
 use crate::projects::storage::resolve_base;
 use crate::state::AppState;
 use crate::types::note::{NoteInfo, NoteMetadata, NoteUpdate};
@@ -90,4 +90,9 @@ pub fn read_note_content(
 ) -> Result<String> {
     let base = base(&state, project)?;
     crate::notes::note::read_note_content(&base, id)
+}
+
+#[tauri::command]
+pub fn search_notes(state: tauri::State<'_, AppState>, query: String) -> Result<String> {
+    crate::retriever::search_notes(&state, &query)
 }

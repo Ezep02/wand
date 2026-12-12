@@ -5,6 +5,7 @@ use tauri::State;
 use crate::error::{Error, Result};
 use crate::projects::storage::resolve_base;
 use crate::state::AppState;
+use crate::types::embbeding::SearchResult;
 use crate::types::note::{NoteInfo, NoteMetadata, NoteUpdate};
 use crate::types::project::{ProjectMetadata, ProjectUpdate};
 
@@ -93,6 +94,6 @@ pub fn read_note_content(
 }
 
 #[tauri::command]
-pub fn search_notes(state: tauri::State<'_, AppState>, query: String) -> Result<String> {
+pub fn search_notes(state: tauri::State<'_, AppState>, query: String) -> Result<Vec<SearchResult>> {
     crate::retriever::search_notes(&state, &query)
 }

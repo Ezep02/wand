@@ -25,7 +25,6 @@ export const GlobalProvider = ({ children }: { children: ReactNode }) => {
   const [successMsg, setSuccesMsg] = useState<string>("")
   const [errorMsg, setErrorMsg] = useState<string>("")
 
-
   const showSuccessAlert = (msg: string) => {
     setSuccesMsg(msg)
     setSuccessIsOpen(true)

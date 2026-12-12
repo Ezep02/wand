@@ -1,6 +1,8 @@
 use rusqlite::Connection;
 use std::path::Path;
 
+use crate::types::embbeding::Embedding;
+
 pub fn init_db(path: &Path) -> Result<Connection, Box<dyn std::error::Error>> {
     if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
         std::fs::create_dir_all(parent)?;
@@ -75,4 +77,30 @@ pub fn save_embedding(
     )?;
 
     Ok(())
+}
+
+pub fn list_embeddings(conn: &Connection) -> rusqlite::Result<Vec<Embedding>> {
+    let mut stmt = conn.prepare("SELECT id, project_id, embedding, title FROM embeddings")?;
+
+    let rows = stmt.query_map([], |row| {
+        let note_id: String = row.get(0)?;
+        let project_id: Option<String> = row.get(1)?;
+        let blob: Vec<u8> = row.get(2)?;
+        let title: String = row.get(3)?;
+
+        Ok(Embedding {
+            note_id,
+            project_id,
+            vector: blob_to_vec(&blob),
+            title,
+        })
+    })?;
+
+    rows.collect()
+}
+
+fn blob_to_vec(blob: &[u8]) -> Vec<f32> {
+    blob.chunks_exact(4)
+        .map(|chunk| f32::from_le_bytes(chunk.try_into().unwrap()))
+        .collect()
 }

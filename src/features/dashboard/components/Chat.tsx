@@ -4,39 +4,30 @@ import { FaBahai } from "react-icons/fa";
 import { IoMdSend } from "react-icons/io";
 import { IoClose } from "react-icons/io5";
 import { useForm, useWatch } from "react-hook-form";
+import { useDashboard } from "@/context/DashboardContext";
 
 type ChatForm = { message: string };
-type Message = {
-  id: string;
-  role: "user" | "bot";
-  text: string;
-};
 
 type FloatingChatProps = {
   title?: string;
-  placeholder?: string;
-  onSend?: (text: string) => Promise<string | void> | string | void;
+  onSend: (text: string) => Promise<string | void>;
 };
 
 const Chat = ({
   title = "Chat",
-  placeholder = "Escribí un mensaje...",
   onSend,
 }: FloatingChatProps) => {
+  const { messages, setMessages } = useDashboard();
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [input, setInput] = useState("");
+  const listRef = useRef<HTMLDivElement>(null);
   const [sending, setSending] = useState(false);
 
-  const inputRef = useRef<HTMLInputElement>(null);
-  const listRef = useRef<HTMLDivElement>(null);
+  const { register, handleSubmit, reset, control } = useForm<ChatForm>({
+    defaultValues: { message: "" },
+  });
+  const message = useWatch({ control, name: "message" });
 
-  // Foco en el input al abrir
-  useEffect(() => {
-    if (isOpen) inputRef.current?.focus();
-  }, [isOpen]);
-
-  // Scroll al ultimo mensaje
+  // Scroll al último mensaje
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
   }, [messages]);
@@ -49,24 +40,24 @@ const Chat = ({
     return () => window.removeEventListener("keydown", onKey);
   }, [isOpen]);
 
-  const { register, handleSubmit, reset, setFocus, control } = useForm<ChatForm>({
-    defaultValues: { message: "" },
-  });
-
-  const message = useWatch({ control, name: "message" });
-
-  // Foco en el textarea al abrir
-  useEffect(() => {
-    if (isOpen) setFocus("message");
-  }, [isOpen, setFocus]);
-
-  const onSubmit = ({ message }: ChatForm) => {
+  const onSubmit = async ({ message }: ChatForm) => {
     const text = message.trim();
-    if (!text) return;
+    if (!text || sending) return;
 
-    setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: "user", text }]);
+    setMessages((prev) => [...prev, { role: "user", text }]);
     reset();
+
+    setSending(true);
+    try {
+      const reply = await onSend(text);
+      if (reply) {
+        setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: "bot", text: reply }]);
+      }
+    } finally {
+      setSending(false);
+    }
   };
+
 
   if (!isOpen) {
     return (
@@ -104,17 +95,24 @@ const Chat = ({
             ¡Hola! 👋 Contanos qué estás buscando y te ayudamos a encontrar las notas que necesitás.
           </p>
         ) : (
-          messages.map((m) => (
+          messages.map((m, i) => (
             <div
-              key={m.id}
-              className={`max-w-[80%] whitespace-pre-wrap wrap-break-word rounded-lg px-3 py-2 text-sm ${m.role === "user" ? "ml-auto rounded-xl bg-[#111111] text-white" : "mr-auto bg-zinc-100 text-zinc-900"
+              key={i}
+              className={`max-w-[80%] whitespace-pre-wrap wrap-break-word rounded-lg px-3 py-2 text-sm ${m.role === "user" ? "text-right text-white" : "mr-auto text-zinc-100"
                 }`}
             >
               {m.text}
             </div>
           ))
         )}
-        {sending && <p className="text-xs text-zinc-400">Escribiendo...</p>}
+        {sending && (
+          <p
+            role="status"
+            className="w-fit animate-shimmer bg-[linear-gradient(90deg,#71717a_40%,#f4f4f5_50%,#71717a_60%)] bg-size-[200%_100%] bg-clip-text text-xs text-transparent motion-reduce:animate-none"
+          >
+            Pensando...
+          </p>
+        )}
       </div>
 
       <form
@@ -128,13 +126,14 @@ const Chat = ({
           <textarea
             {...register("message")}
             rows={1}
-            placeholder={placeholder}
+            placeholder="¿Qué necesitás encontrar?"
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
                 e.currentTarget.form?.requestSubmit();
               }
             }}
+            autoFocus
             className="resize-none overflow-hidden bg-transparent px-3 py-2.5 text-gray-50 outline-none [grid-area:1/1]"
           />
         </div>

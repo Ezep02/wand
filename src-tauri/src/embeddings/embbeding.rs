@@ -4,7 +4,7 @@ use fastembed::{EmbeddingModel, Result, TextEmbedding, TextInitOptions};
 
 pub fn load_model(cache_dir: &Path) -> Result<TextEmbedding> {
     let model = TextEmbedding::try_new(
-        TextInitOptions::new(EmbeddingModel::MultilingualE5Small)
+        TextInitOptions::new(EmbeddingModel::MultilingualE5Large)
             .with_show_download_progress(true)
             .with_cache_dir(cache_dir.to_path_buf()),
     )?;

@@ -23,6 +23,23 @@ fn mean_std(scores: &[f32]) -> (f32, f32) {
     (mean, variance.sqrt())
 }
 
+pub fn clean_query(query: &str) -> String {
+    let cleaned = query
+        .to_lowercase()
+        .chars()
+        .filter(|c| !matches!(c, '¿' | '?' | '¡' | '!'))
+        .collect::<String>()
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
+
+    if cleaned.is_empty() {
+        query.trim().to_string()
+    } else {
+        cleaned
+    }
+}
+
 pub fn search_notes(state: &AppState, query: &str) -> Result<Vec<SearchResult>> {
     let query_embedding = {
         let mut model_guard = state.model.lock().map_err(|e| Error::from(e.to_string()))?;

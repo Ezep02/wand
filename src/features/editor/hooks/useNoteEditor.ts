@@ -53,7 +53,7 @@ const extensions = [
   StarterKit.configure({ codeBlock: false }),
   CodeBlockLowlight.configure({ lowlight, defaultLanguage: "plaintext" }),
   Placeholder.configure({ placeholder: "¿Qué estás pensando hoy? ✨" }),
-  TextStyleKit,
+  TextStyleKit.configure({ color: false, backgroundColor: false }),
   TextAlign.configure({ types: ["heading", "paragraph"] }),
   Superscript,
   Subscript,

@@ -5,6 +5,7 @@ import { dashboardRoutes } from "../features/dashboard/routes";
 import { explorerRoutes } from "@/features/explorer/routes";
 import { projectRoutes } from "@/features/project/router";
 import { editorRoutes } from "@/features/editor/routes";
+import { chatBotRoutes } from "@/features/agent/router";
 
 export const appRoutes: RouteObject[] = [
   {
@@ -14,6 +15,7 @@ export const appRoutes: RouteObject[] = [
       { path: "/explorer", children: explorerRoutes },
       { path: "/project", children: projectRoutes },
       { path: "/editor", children: editorRoutes },
+      { path: "/chat", children: chatBotRoutes },
     ],
   },
 

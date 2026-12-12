@@ -1,6 +1,7 @@
-export type Message = {
-  role: "user" | "bot";
+export type ChatReply = {
   text: string;
+  role: "user" | "bot";
+  results?: SearchResult[];
 };
 
 export interface SearchResult {

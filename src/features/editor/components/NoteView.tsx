@@ -76,7 +76,7 @@ const NoteView = ({ id, project, projectName, content, noteInfo, onUpdateNote }:
             onMouseDown={(e) => e.preventDefault()}
             className="
               sticky top-0 shrink-0
-              opacity-0 pointer-events-none -translate-x-2 transition-all
+              opacity-100 pointer-events-none -translate-x-2 transition-all
               group-focus-within:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-x-0
             "
           >

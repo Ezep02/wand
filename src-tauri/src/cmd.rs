@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use tauri::State;
 
-use crate::error::{Error, Result};
+use crate::error::Result;
 use crate::projects::storage::resolve_base;
 use crate::state::AppState;
 use crate::types::embbeding::SearchResult;
@@ -95,5 +95,6 @@ pub fn read_note_content(
 
 #[tauri::command]
 pub fn search_notes(state: tauri::State<'_, AppState>, query: String) -> Result<Vec<SearchResult>> {
+    let query = crate::retriever::clean_query(&query);
     crate::retriever::search_notes(&state, &query)
 }

@@ -1,12 +1,8 @@
 import { Button } from "@/components/ui/button"
 import { GoPlus } from "react-icons/go"
 import CreateProjectDialog from "../components/CreateProjectDialog"
-import Chat from "../components/Chat"
-import useChat from "../hooks/useChat"
 
 const Dashboard = () => {
-
-  const { onSendMsg } = useChat()
 
   return (
     <section className="flex min-h-screen items-center justify-center px-4">
@@ -28,8 +24,6 @@ const Dashboard = () => {
           </Button>
         </div>
       </div>
-
-      <Chat onSend={(text) => onSendMsg(text)} />
     </section>
   )
 }

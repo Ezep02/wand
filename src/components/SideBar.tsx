@@ -2,8 +2,8 @@ import { useLocation, Link } from "react-router";
 import { cn } from "../lib/utils";
 import { RiHome6Line } from "react-icons/ri";
 import { IconType } from "react-icons/lib";
-import { FaRegPenToSquare } from "react-icons/fa6";
 import { FaRegFolderOpen } from "react-icons/fa";
+import { TbSparklesFilled } from "react-icons/tb";
 
 type NavItem = {
   label: string;
@@ -14,8 +14,8 @@ type NavItem = {
 
 const NAV_ITEMS: NavItem[] = [
   { label: "Dashboard", href: "/", icon: RiHome6Line },
+  { label: "Agente", href: "/chat", icon: TbSparklesFilled },
   { label: "Biblioteca", href: "/explorer", icon: FaRegFolderOpen },
-  { label: "Nueva Nota", href: "/editor", icon: FaRegPenToSquare },
 ];
 
 type SidebarProps = {
